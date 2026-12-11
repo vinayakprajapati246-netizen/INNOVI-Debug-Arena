@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INNOVI Debug Arena — Find the Bug. Fix the Code. Own the Rank.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+  <header class="landing-nav">
+    <a href="index.html" style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="brand-logo">&lt;/&gt;</div>
+      <div>
+        <div class="brand-name">INNOVI Debug Arena</div>
+        <div class="brand-sub">College Coding Debugging Championship</div>
+      </div>
+    </a>
+    <nav style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+      <a href="#tracks" class="btn btn-ghost btn-sm">15 Levels</a>
+      <a href="#scoring" class="btn btn-ghost btn-sm">Scoring</a>
+      <a href="rules.html" class="btn btn-ghost btn-sm">Rules</a>
+      <a href="admin/login.html" class="btn btn-secondary btn-sm">Admin Portal</a>
+      <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Register Now</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="landing-section" style="padding-top:3.5rem;padding-bottom:3rem;">
+      <div class="grid-dashboard" style="align-items:center;gap:2.5rem;">
+        <div>
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.15rem;">
+            <span id="heroStatusBadge"></span>
+            <span class="badge badge-purple">15 Sequential Levels • Individual Format</span>
+          </div>
+          <h1 style="font-size:clamp(2.2rem, 4.5vw, 3.6rem);margin-bottom:1rem;">
+            Find the Bug.<br />
+            <span class="text-gradient">Fix the Code.</span><br />
+            Own the Rank.
+          </h1>
+          <p class="text-muted" style="font-size:1.06rem;max-width:560px;margin-bottom:1.75rem;">
+            Compete head-to-head in INNOVI's flagship debugging arena. Patch real algorithmic defects across Python, C, C++, and Java, unlock sequential tiers, earn first-attempt bonuses, and climb the live leaderboard.
+          </p>
+          <div style="display:flex;gap:0.9rem;flex-wrap:wrap;margin-bottom:2rem;">
+            <a href="register.html" class="btn btn-primary btn-lg">Enter Competition</a>
+            <a href="login.html" class="btn btn-secondary btn-lg">Participant Login</a>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Base Score</div>
+              <div class="kpi-value text-gradient">3,000</div>
+              <div class="kpi-meta">+20 bonus / first solve</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Arena Timer</div>
+              <div class="kpi-value mono" id="heroCountdown" style="font-size:1.45rem;">02:18:00</div>
+              <div class="kpi-meta">Live countdown</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Participants</div>
+              <div class="kpi-value" id="heroParticipantCount">0</div>
+              <div class="kpi-meta">Registered coders</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Futuristic Live Bug Showcase Card -->
+        <div class="card" style="padding:0;overflow:hidden;border-color:rgba(59,130,246,0.4);box-shadow:var(--shadow-lg),var(--shadow-glow-blue);">
+          <div style="padding:0.85rem 1.15rem;background:rgba(14,21,40,0.95);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
+              <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>
+              <span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+              <span class="mono text-muted" style="font-size:0.78rem;margin-left:0.5rem;">level_06_binary_search.py</span>
+            </div>
+            <span class="badge badge-medium">Medium • 200 pts</span>
+          </div>
+          <pre class="mono" style="padding:1.25rem;font-size:0.84rem;line-height:1.65;overflow-x:auto;background:#070b17;"><code><span style="color:#64748b;"> 1</span> <span style="color:#c084fc;">while</span> l &lt;= r:
+<span style="color:#64748b;"> 2</span>     mid = (l + r) // <span style="color:#f59e0b;">2</span>
+<span style="color:#64748b;"> 3</span>     <span style="color:#c084fc;">if</span> arr[mid] == target:
+<span style="color:#64748b;"> 4</span>         <span style="color:#c084fc;">return</span> mid
+<span style="color:#64748b;"> 5</span>     <span style="color:#c084fc;">elif</span> arr[mid] &lt; target:
+<span style="color:#ef4444;background:rgba(239,68,68,0.14);display:inline-block;width:100%;"> 6 -       l = mid      # Infinite loop trap!</span>
+<span style="color:#10b981;background:rgba(16,185,129,0.14);display:inline-block;width:100%;"> 6 +       l = mid + 1  # Fixed boundary</span>
+<span style="color:#64748b;"> 7</span>     <span style="color:#c084fc;">else</span>:
+<span style="color:#64748b;"> 8</span>         r = mid - <span style="color:#f59e0b;">1</span></code></pre>
+          <div style="padding:0.9rem 1.15rem;background:rgba(16,185,129,0.08);border-top:1px solid rgba(16,185,129,0.25);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <span class="text-success" style="font-weight:600;font-size:0.86rem;">Hidden Suite: All Test Cases Passed</span>
+            <span class="badge badge-success">+200 pts (+20 First Attempt)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Tier Challenge Architecture -->
+    <section id="tracks" class="landing-section" style="padding-top:2rem;">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <h2 style="font-size:2rem;margin-bottom:0.5rem;">15 Sequential Levels. Three Escalating Tiers.</h2>
+        <p class="text-muted">Only Level 1 starts unlocked. Solve each challenge to unlock the next tier.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card card-interactive">
+          <div class="card-header">
+            <span class="badge badge-easy">Levels 1 – 5</span>
+            <span class="mono text-success" style="font-weight:700;">100 pts / level</span>
+          </div>
+          <h3 style="margin-bottom:0.5rem;">Easy Tier</h3>
+          <p class="text-muted" style="font-size:0.92rem;margin-bottom:1rem;">
+            Master fundamentals: off-by-one loops, pointer direction bugs, accumulator identities, edge-case bounds, and string normalization.
+          </p>
+          <div class="badge badge-info">500 Base Points</div>
+        </div>
+        <div class="card card-interactive">
+          <div class="card-header">
+            <span class="badge badge-medium">Levels 6 – 10</span>
+            <span class="mono text-warning" style="font-weight:700;">200 pts / level</span>
+          </div>
+          <h3 style="margin-bottom:0.5rem;">Medium Tier</h3>
+          <p class="text-muted" style="font-size:0.92rem;margin-bottom:1rem;">
+            Debug algorithmic logic: binary search stalls, duplicate index traps, stack emptiness guards, sliding window offsets, and interval merging.
+          </p>
+          <div class="badge badge-info">1,000 Base Points</div>
+        </div>
+        <div class="card card-interactive">
+          <div class="card-header">
+            <span class="badge badge-hard">Levels 11 – 15</span>
+            <span class="mono text-danger" style="font-weight:700;">300 pts / level</span>
+          </div>
+          <h3 style="margin-bottom:0.5rem;">Hard Tier</h3>
+          <p class="text-muted" style="font-size:0.92rem;margin-bottom:1rem;">
+            Resolve deep system & graph bugs: BFS visited timing, DP infinity states, Kadane negative resets, Union-Find roots, and Dijkstra relaxation.
+          </p>
+          <div class="badge badge-info">1,500 Base Points</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scoring & Supported Languages -->
+    <section id="scoring" class="landing-section" style="padding-top:1.5rem;">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:0.75rem;">Scoring & Tie-Breaker Rules</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:0.65rem;color:var(--text-secondary);font-size:0.93rem;">
+            <li>• <strong style="color:var(--text-primary);">First-Attempt Bonus:</strong> Earn <span class="text-success">+20 bonus points</span> for passing on your first submission without revealing hints.</li>
+            <li>• <strong style="color:var(--text-primary);">No Duplicate Points:</strong> Completion points are awarded strictly once per level.</li>
+            <li>• <strong style="color:var(--text-primary);">Ranking Tie-Breaker:</strong> Highest total score ranks first; ties break by lowest cumulative completion time.</li>
+            <li>• <strong style="color:var(--text-primary);">Zero Leakage:</strong> Hidden test cases remain strictly private on the server.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:0.75rem;">Supported Languages & Isolated Sandbox</h3>
+          <p class="text-muted" style="font-size:0.93rem;margin-bottom:1rem;">
+            Write and debug in your preferred language inside our integrated Monaco Code Editor with real-time execution limits.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:1rem;">
+            <span class="badge badge-info">Python 3</span>
+            <span class="badge badge-info">C (GCC)</span>
+            <span class="badge badge-info">C++ (G++ 17)</span>
+            <span class="badge badge-info">Java 17</span>
+          </div>
+          <a href="rules.html" class="btn btn-secondary btn-sm">Read All 10 Official Rules →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--border-subtle);padding:1.75rem 2rem;text-align:center;color:var(--text-muted);font-size:0.86rem;">
+    INNOVI Debug Arena • College Debugging Championship Platform • <a href="admin/login.html" style="color:var(--text-accent);">Admin Login</a>
+  </footer>
+
+  <script type="module">
+    import { apiRequest } from './js/api.js';
+    import { getCompetitionStatusBadge, startCompetitionCountdown } from './js/ui.js';
+
+    async function loadPublicOverview() {
+      try {
+        const data = await apiRequest('/public/overview', { auth: false });
+        document.getElementById('heroParticipantCount').textContent = data.total_participants ?? 0;
+        document.getElementById('heroStatusBadge').innerHTML = getCompetitionStatusBadge(data.status || 'Live');
+        startCompetitionCountdown('heroCountdown', {
+          status: data.status || 'Live',
+          endTimestamp: data.end_timestamp,
+        });
+      } catch {
+        document.getElementById('heroStatusBadge').innerHTML = getCompetitionStatusBadge('Upcoming');
+      }
+    }
+    loadPublicOverview();
+  </script>
+</body>
+</html>

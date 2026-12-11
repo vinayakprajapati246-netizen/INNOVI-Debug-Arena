@@ -1,0 +1,183 @@
+/* ==========================================================================
+   INNOVI Debug Arena — Challenge Workspace & Monaco Editor Layout
+   ========================================================================== */
+
+.challenge-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.challenge-topbar {
+  height: 62px;
+  padding: 0 1.25rem;
+  background: rgba(5, 8, 17, 0.92);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 120;
+}
+
+.challenge-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(340px, 0.92fr) minmax(420px, 1.18fr);
+  gap: 0.9rem;
+  padding: 0.9rem;
+  min-height: calc(100vh - 62px);
+}
+
+.challenge-left {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - 82px);
+}
+
+.challenge-left-scroll {
+  padding: 1.35rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.challenge-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  max-height: calc(100vh - 82px);
+}
+
+.editor-panel {
+  flex: 1;
+  min-height: 360px;
+  background: #0b1020;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  padding: 0.65rem 1rem;
+  background: rgba(14, 21, 40, 0.95);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.monaco-host {
+  flex: 1;
+  min-height: 300px;
+  width: 100%;
+  position: relative;
+}
+
+.fallback-editor {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  padding: 1rem;
+  background: #0b1020;
+  color: #e2e8f0;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  tab-size: 4;
+}
+
+.output-panel {
+  height: 255px;
+  min-height: 210px;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.output-tabs {
+  padding: 0.55rem 1rem;
+  background: rgba(14, 21, 40, 0.85);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.output-body {
+  flex: 1;
+  padding: 0.95rem 1.1rem;
+  overflow-y: auto;
+  font-size: 0.88rem;
+}
+
+.io-example-box {
+  background: rgba(5, 8, 17, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+}
+
+.io-example-box pre {
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hint-box {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  border-radius: var(--radius-md);
+  padding: 0.95rem;
+}
+
+.testcase-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(20, 29, 53, 0.65);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 1024px) {
+  .challenge-workspace {
+    grid-template-columns: 1fr;
+    max-height: none;
+  }
+  .challenge-left,
+  .challenge-right {
+    max-height: none;
+  }
+  .editor-panel {
+    min-height: 400px;
+  }
+  .output-panel {
+    height: auto;
+    min-height: 240px;
+  }
+}

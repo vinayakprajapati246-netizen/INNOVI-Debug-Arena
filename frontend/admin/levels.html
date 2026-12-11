@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level Management — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <!-- Add / Edit Level Modal -->
+  <div class="modal-backdrop" id="levelModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="levelModalTitle">Edit Level</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeLevelModal">✕</button>
+      </div>
+      <form id="levelForm">
+        <input type="hidden" id="lvlId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="lvlNumber">Sequence Level #</label>
+            <input class="form-control" type="number" id="lvlNumber" min="1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lvlDifficulty">Difficulty</label>
+            <select class="form-control" id="lvlDifficulty">
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lvlQuestion">Assigned Question</label>
+          <select class="form-control" id="lvlQuestion"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="lvlPoints">Points</label>
+            <input class="form-control" type="number" id="lvlPoints" min="10" step="10" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lvlTime">Time Limit (minutes)</label>
+            <input class="form-control" type="number" id="lvlTime" min="5" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelLevelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Level</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/admin-levels.js"></script>
+</body>
+</html>

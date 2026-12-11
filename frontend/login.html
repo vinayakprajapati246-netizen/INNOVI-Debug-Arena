@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participant Login — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-nav">
+    <a href="index.html" style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="brand-logo">&lt;/&gt;</div>
+      <div>
+        <div class="brand-name">INNOVI Debug Arena</div>
+        <div class="brand-sub">Participant Portal</div>
+      </div>
+    </a>
+    <div style="display:flex;gap:0.65rem;">
+      <a href="admin/login.html" class="btn btn-ghost btn-sm">Admin Login</a>
+      <a href="register.html" class="btn btn-secondary btn-sm">Create Account</a>
+    </div>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <div style="margin-bottom:1.5rem;">
+        <span class="badge badge-info" style="margin-bottom:0.75rem;">Participant Authentication</span>
+        <h1 style="font-size:1.65rem;margin-bottom:0.35rem;">Welcome Back, Debugger</h1>
+        <p class="text-muted" style="font-size:0.92rem;">Sign in to continue your sequential debugging streak.</p>
+      </div>
+
+      <div id="loginError" class="badge badge-danger hidden" style="width:100%;padding:0.7rem 0.9rem;border-radius:var(--radius-md);margin-bottom:1rem;justify-content:flex-start;"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">College / Personal Email</label>
+          <input class="form-control" type="email" id="email" placeholder="you@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <input class="form-control has-toggle" type="password" id="password" placeholder="Enter your password" required />
+            <button type="button" class="input-toggle" data-toggle-password="password" style="font-size:0.78rem;">Show</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;font-size:0.85rem;">
+          <label style="display:flex;align-items:center;gap:0.45rem;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" id="rememberMe" checked /> Remember session
+          </label>
+          <button type="button" id="forgotBtn" style="color:var(--text-accent);font-weight:600;">Forgot password?</button>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;padding:0.85rem;">Sign In to Arena</button>
+      </form>
+
+      <p class="text-muted" style="text-align:center;margin-top:1.35rem;font-size:0.88rem;">
+        New participant? <a href="register.html" style="color:var(--text-accent);font-weight:600;">Register here</a>
+      </p>
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Reset Password</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeForgotModal">✕</button>
+      </div>
+      <p class="text-muted" style="font-size:0.9rem;margin-bottom:1rem;">
+        Enter your registered email address to receive password recovery instructions.
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="forgotEmail">Registered Email</label>
+        <input class="form-control" type="email" id="forgotEmail" placeholder="you@college.edu" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelForgotBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="sendResetBtn">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { loginUser, bindPasswordToggles, handleForgotPassword } from './js/auth.js';
+
+    bindPasswordToggles();
+
+    const errorBox = document.getElementById('loginError');
+    const showError = (msg) => {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const res = await loginUser(email, password, 'participant');
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Arena';
+      if (!res.ok) return showError(res.error);
+      window.location.href = 'dashboard.html';
+    });
+
+    const modal = document.getElementById('forgotModal');
+    const toggleModal = (open) => modal.classList.toggle('open', open);
+    document.getElementById('forgotBtn').addEventListener('click', () => toggleModal(true));
+    document.getElementById('closeForgotModal').addEventListener('click', () => toggleModal(false));
+    document.getElementById('cancelForgotBtn').addEventListener('click', () => toggleModal(false));
+    document.getElementById('sendResetBtn').addEventListener('click', async () => {
+      await handleForgotPassword(document.getElementById('forgotEmail').value);
+      toggleModal(false);
+    });
+  </script>
+</body>
+</html>

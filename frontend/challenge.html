@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debug Challenge — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/challenge.css" />
+</head>
+<body class="challenge-shell">
+  <header class="challenge-topbar" id="challengeTopbar"></header>
+  <main class="challenge-workspace" id="challengeWorkspace"></main>
+
+  <!-- Hint Confirmation Modal -->
+  <div class="modal-backdrop" id="hintConfirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Reveal Optional Hint?</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeHintModal">✕</button>
+      </div>
+      <p class="text-muted" style="font-size:0.93rem;">
+        Revealing a hint on this level will permanently forfeit your eligibility for the <strong>+20 First-Attempt Bonus</strong> on this level.
+      </p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelHintBtn">Keep Bonus</button>
+        <button type="button" class="btn btn-primary" id="confirmHintBtn">Reveal Hint Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completion Success Modal -->
+  <div class="modal-backdrop" id="successModal">
+    <div class="modal" style="border-color:rgba(16,185,129,0.5);">
+      <div class="modal-header">
+        <h3 class="text-success">Level Completed!</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeSuccessModal">✕</button>
+      </div>
+      <div id="successModalBody"></div>
+      <div class="modal-footer" id="successModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Monaco AMD Loader with fallback handled in JS -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.min.js"></script>
+  <script type="module" src="js/pages/challenge.js"></script>
+</body>
+</html>

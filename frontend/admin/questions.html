@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Question Management — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <!-- Add / Edit Question Modal -->
+  <div class="modal-backdrop" id="questionModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="questionModalTitle">Create Debugging Question</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeQuestionModal">✕</button>
+      </div>
+      <form id="questionForm">
+        <input type="hidden" id="qId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="qTitle">Question Title *</label>
+            <input class="form-control" id="qTitle" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qDifficulty">Difficulty *</label>
+            <select class="form-control" id="qDifficulty">
+              <option value="Easy">Easy (100 pts)</option>
+              <option value="Medium">Medium (200 pts)</option>
+              <option value="Hard">Hard (300 pts)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="qPoints">Points *</label>
+            <input class="form-control" type="number" id="qPoints" value="100" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qTimeLimit">Time Limit (min) *</label>
+            <input class="form-control" type="number" id="qTimeLimit" value="15" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qDescription">Problem Description *</label>
+          <textarea class="form-control" id="qDescription" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qInstructions">Debugging Instructions *</label>
+          <textarea class="form-control" id="qInstructions" style="min-height:68px;" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="qSampleInput">Sample Input *</label>
+            <textarea class="form-control mono" id="qSampleInput" style="min-height:70px;" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qSampleOutput">Sample Expected Output *</label>
+            <textarea class="form-control mono" id="qSampleOutput" style="min-height:70px;" required></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="qLangSelect">Primary Buggy Language Template</label>
+            <select class="form-control" id="qLangSelect">
+              <option value="python">Python 3</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="java">Java</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qAssignLevel">Assign to Level (Optional)</label>
+            <select class="form-control" id="qAssignLevel"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qBuggyCode">Buggy Source Code (for selected language)</label>
+          <textarea class="form-control mono" id="qBuggyCode" style="min-height:130px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qHint">Optional Hint</label>
+          <input class="form-control" id="qHint" placeholder="Tip shown if participant reveals hint" />
+        </div>
+        <div class="form-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.45rem;">
+            <label class="form-label" style="margin:0;">Hidden Test Cases <span class="badge badge-danger">Admin-Only Private</span></label>
+            <button type="button" class="btn btn-secondary btn-sm" id="addHiddenTcBtn">+ Add Hidden Test Case</button>
+          </div>
+          <div id="hiddenTestCasesList"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelQuestionBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Question Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="previewTitle">Question Preview</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closePreviewModal">✕</button>
+      </div>
+      <div id="previewBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/admin-questions.js"></script>
+</body>
+</html>

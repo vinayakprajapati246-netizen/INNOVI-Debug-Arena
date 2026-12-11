@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="innoviGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00d2ff" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#090e1c" stroke="url(#innoviGrad)" stroke-width="3" />
+  <path d="M23 22L15 32L23 42" stroke="#00d2ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 22L49 32L41 42" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35 18L29 46" stroke="url(#innoviGrad)" stroke-width="3.2" stroke-linecap="round" />
+</svg>

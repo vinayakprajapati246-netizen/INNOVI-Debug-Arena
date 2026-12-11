@@ -1,0 +1,76 @@
+/* ==========================================================================
+   INNOVI Debug Arena — Design Tokens
+   Theme: Deep Space Navy & Obsidian Black with Electric Blue & Purple Accents
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-obsidian: #050811;
+  --bg-navy: #090e1c;
+  --bg-surface: #0e1528;
+  --bg-surface-elevated: #141d35;
+  --bg-surface-hover: #192442;
+  --bg-glass: rgba(14, 21, 40, 0.78);
+  --bg-glass-strong: rgba(9, 14, 28, 0.92);
+
+  /* Brand & Accents */
+  --blue-electric: #3b82f6;
+  --blue-bright: #00d2ff;
+  --purple-vivid: #8b5cf6;
+  --purple-glow: #a855f7;
+  --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  --gradient-cyber: linear-gradient(135deg, #00d2ff 0%, #3b82f6 50%, #a855f7 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, rgba(139, 92, 246, 0.03) 100%);
+
+  /* Semantic Status Colors */
+  --status-success: #10b981;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-warning: #f59e0b;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-info: #06b6d4;
+  --status-info-bg: rgba(6, 182, 212, 0.14);
+
+  /* Difficulty Colors */
+  --diff-easy: #10b981;
+  --diff-easy-bg: rgba(16, 185, 129, 0.14);
+  --diff-medium: #f59e0b;
+  --diff-medium-bg: rgba(245, 158, 11, 0.14);
+  --diff-hard: #f43f5e;
+  --diff-hard-bg: rgba(244, 63, 94, 0.14);
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-accent: #60a5fa;
+
+  /* Borders & Shadows */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(148, 163, 184, 0.22);
+  --border-glow: rgba(59, 130, 246, 0.45);
+  --shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 10px 30px rgba(2, 6, 23, 0.5);
+  --shadow-lg: 0 20px 50px rgba(2, 6, 23, 0.65);
+  --shadow-glow-blue: 0 0 24px rgba(59, 130, 246, 0.28);
+  --shadow-glow-purple: 0 0 24px rgba(139, 92, 246, 0.28);
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace;
+
+  /* Spacing & Layout */
+  --sidebar-width: 264px;
+  --topbar-height: 68px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}

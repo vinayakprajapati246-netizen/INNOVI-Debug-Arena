@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Leaderboard & Export — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <!-- Safe Reset Leaderboard Modal -->
+  <div class="modal-backdrop" id="resetLbModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="text-danger">Reset Leaderboard for New Competition</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeResetLbModal">✕</button>
+      </div>
+      <p class="text-muted" style="font-size:0.9rem;margin-bottom:1rem;">
+        This resets all participant points, completed levels, and submissions back to zero. Type <strong>RESET ARENA</strong> below to confirm.
+      </p>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.88rem;cursor:pointer;">
+          <input type="checkbox" id="archiveSnapshotCheck" checked />
+          Preserve snapshot of current standings in archive history
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="resetPhraseInput">Confirmation Phrase</label>
+        <input class="form-control mono" id="resetPhraseInput" placeholder="RESET ARENA" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelResetLbBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmResetLbBtn">Confirm Leaderboard Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/admin-leaderboard.js"></script>
+</body>
+</html>

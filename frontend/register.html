@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participant Registration — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-nav">
+    <a href="index.html" style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="brand-logo">&lt;/&gt;</div>
+      <div>
+        <div class="brand-name">INNOVI Debug Arena</div>
+        <div class="brand-sub">Individual Registration</div>
+      </div>
+    </a>
+    <div style="display:flex;gap:0.65rem;">
+      <a href="rules.html" class="btn btn-ghost btn-sm">Rules</a>
+      <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+    </div>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card wide">
+      <div style="margin-bottom:1.35rem;">
+        <span class="badge badge-purple" style="margin-bottom:0.65rem;">Individual Participation</span>
+        <h1 style="font-size:1.65rem;margin-bottom:0.35rem;">Create Your Arena Account</h1>
+        <p class="text-muted" style="font-size:0.9rem;">Only Level 1 starts unlocked. Your progress & leaderboard rank will persist across sessions.</p>
+      </div>
+
+      <div id="regClosedBanner" class="badge badge-warning hidden" style="width:100%;padding:0.75rem;border-radius:var(--radius-md);margin-bottom:1rem;">
+        Registrations are currently paused by the competition administrator.
+      </div>
+      <div id="regError" class="badge badge-danger hidden" style="width:100%;padding:0.75rem;border-radius:var(--radius-md);margin-bottom:1rem;justify-content:flex-start;"></div>
+
+      <form id="registerForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fullName">Full Name *</label>
+            <input class="form-control" type="text" id="fullName" placeholder="e.g., Ananya Verma" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address *</label>
+            <input class="form-control" type="email" id="email" placeholder="ananya@college.edu" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="college">College Name *</label>
+            <input class="form-control" type="text" id="college" placeholder="e.g., INNOVI Institute of Technology" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="department">Department *</label>
+            <input class="form-control" type="text" id="department" placeholder="e.g., Computer Science" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="contact">Contact Number <span class="text-dim">(optional)</span></label>
+          <input class="form-control" type="tel" id="contact" placeholder="+91 98XXXXXXXX" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="password">Password *</label>
+            <div class="input-wrap">
+              <input class="form-control has-toggle" type="password" id="password" placeholder="Min. 6 characters" required />
+              <button type="button" class="input-toggle" data-toggle-password="password" style="font-size:0.78rem;">Show</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Confirm Password *</label>
+            <div class="input-wrap">
+              <input class="form-control has-toggle" type="password" id="confirmPassword" placeholder="Re-enter password" required />
+              <button type="button" class="input-toggle" data-toggle-password="confirmPassword" style="font-size:0.78rem;">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:flex-start;gap:0.55rem;margin-bottom:1.25rem;font-size:0.85rem;color:var(--text-secondary);cursor:pointer;">
+          <input type="checkbox" id="agreeRules" required style="margin-top:0.2rem;" />
+          <span>I agree to compete individually and follow the <a href="rules.html" style="color:var(--text-accent);text-decoration:underline;">INNOVI Debug Arena Rules</a>.</span>
+        </label>
+
+        <button type="submit" id="registerBtn" class="btn btn-primary" style="width:100%;padding:0.85rem;">Register & Start Level 1</button>
+      </form>
+
+      <p class="text-muted" style="text-align:center;margin-top:1.25rem;font-size:0.88rem;">
+        Already registered? <a href="login.html" style="color:var(--text-accent);font-weight:600;">Sign in here</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { apiRequest } from './js/api.js';
+    import { registerParticipant, bindPasswordToggles } from './js/auth.js';
+
+    bindPasswordToggles();
+
+    apiRequest('/public/overview', { auth: false })
+      .then((data) => {
+        if (data && data.registrations_open === false) {
+          document.getElementById('regClosedBanner').classList.remove('hidden');
+          document.getElementById('registerBtn').disabled = true;
+        }
+      })
+      .catch(() => {});
+
+    const errorEl = document.getElementById('regError');
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.classList.add('hidden');
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+      const res = await registerParticipant({
+        name: document.getElementById('fullName').value,
+        email: document.getElementById('email').value,
+        college: document.getElementById('college').value,
+        department: document.getElementById('department').value,
+        contact: document.getElementById('contact').value,
+        password: document.getElementById('password').value,
+        confirmPassword: document.getElementById('confirmPassword').value,
+      });
+      btn.disabled = false;
+      btn.textContent = 'Register & Start Level 1';
+      if (!res.ok) {
+        errorEl.textContent = res.error;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

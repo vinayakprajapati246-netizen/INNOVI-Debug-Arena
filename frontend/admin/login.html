@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="auth-page">
+  <header class="auth-nav">
+    <a href="../index.html" style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="brand-logo">&lt;/&gt;</div>
+      <div>
+        <div class="brand-name">INNOVI Debug Arena</div>
+        <div class="brand-sub" style="color:#d8b4fe;">Administrator Portal</div>
+      </div>
+    </a>
+    <a href="../login.html" class="btn btn-secondary btn-sm">Participant Login</a>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card" style="border-color:rgba(168,85,247,0.42);box-shadow:var(--shadow-lg),var(--shadow-glow-purple);">
+      <div style="margin-bottom:1.5rem;">
+        <span class="admin-badge" style="margin-bottom:0.75rem;">Role-Restricted Access</span>
+        <h1 style="font-size:1.65rem;margin-bottom:0.35rem;">Admin Control Sign In</h1>
+        <p class="text-muted" style="font-size:0.9rem;">Authorized organizers only. All administrative actions are logged in the audit trail.</p>
+      </div>
+
+      <div id="adminError" class="badge badge-danger hidden" style="width:100%;padding:0.75rem;border-radius:var(--radius-md);margin-bottom:1rem;justify-content:flex-start;"></div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">Administrator Email</label>
+          <input class="form-control" type="email" id="email" placeholder="Enter email" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <input class="form-control has-toggle" type="password" id="password" placeholder="Enter admin password" required />
+            <button type="button" class="input-toggle" data-toggle-password="password" style="font-size:0.78rem;">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem;background:linear-gradient(135deg,#7c3aed,#db2777);">
+          Authenticate as Administrator
+        </button>
+      </form>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import { loginUser, bindPasswordToggles } from '../js/auth.js';
+
+    bindPasswordToggles();
+    const errorEl = document.getElementById('adminError');
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.classList.add('hidden');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Authenticating...';
+      const res = await loginUser(
+        document.getElementById('email').value,
+        document.getElementById('password').value,
+        'admin'
+      );
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Authenticate as Administrator';
+      if (!res.ok) {
+        errorEl.textContent = res.error;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Participant Management — INNOVI Debug Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell"></div>
+
+  <!-- Participant Detail Modal -->
+  <div class="modal-backdrop" id="participantModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="participantModalTitle">Participant Profile</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeParticipantModal">✕</button>
+      </div>
+      <div id="participantModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Progress Modal -->
+  <div class="modal-backdrop" id="resetConfirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="text-warning">Reset Participant Progress?</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeResetModal">✕</button>
+      </div>
+      <p class="text-muted" id="resetModalText" style="font-size:0.92rem;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelResetBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Participant Modal -->
+  <div class="modal-backdrop" id="deleteConfirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="text-danger">Delete Participant Permanently?</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeDeleteModal">✕</button>
+      </div>
+      <p class="text-muted" id="deleteModalText" style="font-size:0.92rem;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Participant</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../js/pages/admin-participants.js"></script>
+</body>
+</html>
