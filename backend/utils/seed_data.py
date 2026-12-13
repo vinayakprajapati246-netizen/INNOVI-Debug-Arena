@@ -3,7 +3,9 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from backend.config import get_settings
 from backend.models.domain import DEFAULT_RULES
+from backend.utils.security import hash_password
 
 
 def build_default_questions() -> list[dict[str, Any]]:
@@ -266,6 +268,29 @@ async def ensure_seed_data(db: Any) -> None:
                     "time_limit_minutes": q_data["time_limit_minutes"],
                     "is_active": True,
                     "admin_locked": False,
+                    "created_at": now,
+                    "updated_at": now,
+                }
+            )
+
+    settings = get_settings()
+    if (
+        settings.INITIAL_ADMIN_EMAIL.strip()
+        and settings.INITIAL_ADMIN_PASSWORD.strip()
+        and await db.users.count_documents({"role": "admin"}) == 0
+    ):
+        admin_email = settings.INITIAL_ADMIN_EMAIL.strip().lower()
+        if not await db.users.find_one({"email": admin_email}):
+            await db.users.insert_one(
+                {
+                    "name": settings.INITIAL_ADMIN_NAME.strip() or "Administrator",
+                    "email": admin_email,
+                    "password_hash": hash_password(settings.INITIAL_ADMIN_PASSWORD),
+                    "role": "admin",
+                    "college": "INNOVI Institute of Technology",
+                    "department": "Organizing Committee",
+                    "contact": "",
+                    "status": "active",
                     "created_at": now,
                     "updated_at": now,
                 }

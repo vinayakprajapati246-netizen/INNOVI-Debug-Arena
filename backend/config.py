@@ -50,6 +50,10 @@ class Settings:
         os.getenv("AUTH_RATE_LIMIT_PER_MINUTE", "20")
     )
 
+    INITIAL_ADMIN_NAME: str = os.getenv("INITIAL_ADMIN_NAME", "Vinayak Prajapati")
+    INITIAL_ADMIN_EMAIL: str = os.getenv("INITIAL_ADMIN_EMAIL", "")
+    INITIAL_ADMIN_PASSWORD: str = os.getenv("INITIAL_ADMIN_PASSWORD", "")
+
 
 @lru_cache
 def get_settings() -> Settings:

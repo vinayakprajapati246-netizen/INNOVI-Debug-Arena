@@ -22,4 +22,10 @@ services:
       - key: JUDGE0_API_URL
         value: https://ce.judge0.com
       - key: JUDGE0_API_KEY
+        value: ""
+      - key: INITIAL_ADMIN_NAME
+        value: Vinayak Prajapati
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
         sync: false
