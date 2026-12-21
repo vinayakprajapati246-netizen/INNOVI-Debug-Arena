@@ -1,9 +1,11 @@
-"""Isolated code execution service using Judge0 CE API.
+"""Isolated remote code execution service (Judge0 CE + Wandbox fallback).
 
 Participant-submitted code is NEVER executed on the FastAPI server.
 """
 
 import base64
+import re
+import time
 from typing import Any
 
 import httpx
@@ -11,9 +13,21 @@ import httpx
 from backend.config import get_settings
 from backend.models.domain import SUPPORTED_LANGUAGES
 
+WANDBOX_API_URL = "https://wandbox.org/api/compile.json"
+WANDBOX_COMPILERS = {
+    "python": "cpython-3.15.2",
+    "c": "gcc-13.2.0-c",
+    "cpp": "gcc-13.2.0",
+    "java": "openjdk-jdk-21+35",
+}
+
+# Short circuit-breaker when public ce.judge0.com returns 502/5xx so hidden test
+# suites don't repeat failing Judge0 requests on every test case.
+_judge0_cooldown_until: float = 0.0
+
 
 class CodeExecutionUnavailableError(RuntimeError):
-    """Raised when the isolated Judge0 sandbox cannot be reached."""
+    """Raised when all isolated remote execution sandboxes are unreachable."""
 
 
 def _b64_encode(text: str) -> str:
@@ -36,16 +50,12 @@ def _normalize_output(text: str | None) -> str:
     return "\n".join(lines).strip()
 
 
-async def execute_against_judge0(
+async def _run_judge0_once(
     language: str,
     source_code: str,
     stdin_text: str,
 ) -> dict[str, Any]:
-    """Send code to Judge0 with CPU time and memory restrictions."""
-    lang_meta = SUPPORTED_LANGUAGES.get(language)
-    if not lang_meta:
-        raise ValueError(f"Unsupported language: {language}")
-
+    lang_meta = SUPPORTED_LANGUAGES[language]
     settings = get_settings()
     headers = {"Content-Type": "application/json"}
     if settings.JUDGE0_API_KEY:
@@ -60,15 +70,10 @@ async def execute_against_judge0(
     }
 
     url = f"{settings.JUDGE0_API_URL}/submissions?base64_encoded=true&wait=true"
-    try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            data = response.json()
-    except httpx.HTTPError as exc:
-        raise CodeExecutionUnavailableError(
-            f"Code execution service unreachable: {exc}"
-        ) from exc
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        response = await client.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        data = response.json()
 
     status_obj = data.get("status") or {}
     status_id = status_obj.get("id")
@@ -91,6 +96,109 @@ async def execute_against_judge0(
     }
 
 
+async def execute_against_wandbox(
+    language: str,
+    source_code: str,
+    stdin_text: str,
+) -> dict[str, Any]:
+    """Execute code in Wandbox's isolated remote container sandbox."""
+    compiler = WANDBOX_COMPILERS.get(language)
+    if not compiler:
+        raise ValueError(f"Unsupported language: {language}")
+
+    code_to_send = source_code
+    if language == "java":
+        # Wandbox compiles code as prog.java, so `public class Main` must be non-public `class Main`.
+        code_to_send = re.sub(r"\bpublic\s+class\s+Main\b", "class Main", source_code)
+
+    started = time.monotonic()
+    try:
+        async with httpx.AsyncClient(timeout=18.0) as client:
+            response = await client.post(
+                WANDBOX_API_URL,
+                json={
+                    "compiler": compiler,
+                    "code": code_to_send,
+                    "stdin": stdin_text,
+                },
+            )
+            response.raise_for_status()
+            data = response.json()
+    except httpx.HTTPError as exc:
+        raise CodeExecutionUnavailableError(
+            f"Remote execution sandbox unreachable: {exc}"
+        ) from exc
+
+    elapsed_ms = max(1, int(round((time.monotonic() - started) * 1000)))
+    compiler_err = (data.get("compiler_error") or "").strip()
+    if compiler_err:
+        return {
+            "status_id": 6,
+            "status_description": "Compilation Error",
+            "compiled": False,
+            "stdout": "",
+            "stderr": compiler_err,
+            "execution_time_ms": elapsed_ms,
+            "memory_kb": 0,
+        }
+
+    program_err = (data.get("program_error") or "").strip()
+    signal = (data.get("signal") or "").strip()
+    exit_status = str(data.get("status", "0"))
+    stdout = _normalize_output(data.get("program_output") or "")
+
+    runtime_err = program_err
+    if not runtime_err and (exit_status != "0" or signal):
+        runtime_err = (
+            f"Process terminated with signal {signal}"
+            if signal
+            else f"Runtime Error (exit code {exit_status})"
+        )
+
+    return {
+        "status_id": 3 if not runtime_err else 11,
+        "status_description": "Accepted" if not runtime_err else "Runtime Error",
+        "compiled": True,
+        "stdout": stdout,
+        "stderr": runtime_err,
+        "execution_time_ms": elapsed_ms,
+        "memory_kb": 16384,
+    }
+
+
+async def execute_against_judge0(
+    language: str,
+    source_code: str,
+    stdin_text: str,
+) -> dict[str, Any]:
+    """Execute code via Judge0 first, falling back to Wandbox if Judge0 fails."""
+    global _judge0_cooldown_until
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError(f"Unsupported language: {language}")
+
+    settings = get_settings()
+    now = time.monotonic()
+    should_try_judge0 = (
+        bool(settings.JUDGE0_API_KEY)
+        or settings.JUDGE0_API_URL != "https://ce.judge0.com"
+        or now >= _judge0_cooldown_until
+    )
+
+    if should_try_judge0:
+        try:
+            return await _run_judge0_once(language, source_code, stdin_text)
+        except httpx.HTTPError as exc:
+            _judge0_cooldown_until = time.monotonic() + 120.0
+            try:
+                return await execute_against_wandbox(language, source_code, stdin_text)
+            except CodeExecutionUnavailableError as wb_exc:
+                raise CodeExecutionUnavailableError(
+                    f"Code execution service unreachable (Judge0: {exc}; Fallback: {wb_exc})"
+                ) from wb_exc
+
+    return await execute_against_wandbox(language, source_code, stdin_text)
+
+
 async def evaluate_test_suite(
     language: str,
     source_code: str,
@@ -99,7 +207,7 @@ async def evaluate_test_suite(
     hidden_test_cases: list[dict[str, Any]],
     include_hidden: bool,
 ) -> dict[str, Any]:
-    """Run sample (and optionally hidden) test cases via Judge0 without leaking hidden I/O."""
+    """Run sample (and optionally hidden) test cases remotely without leaking hidden I/O."""
     sample_res = await execute_against_judge0(language, source_code, sample_input)
     expected_sample = _normalize_output(sample_output)
 
