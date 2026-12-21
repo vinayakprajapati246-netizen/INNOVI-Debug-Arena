@@ -6,6 +6,7 @@ import io
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from pymongo.errors import DuplicateKeyError
 
 from backend.database import get_database
 from backend.middleware.auth import require_admin
@@ -260,7 +261,13 @@ async def create_level(
         "created_at": now,
         "updated_at": now,
     }
-    res = await db.levels.insert_one(doc)
+    try:
+        res = await db.levels.insert_one(doc)
+    except DuplicateKeyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Level {payload.level_number} already exists.",
+        ) from exc
     doc["_id"] = res.inserted_id
     await append_admin_log(
         db,
@@ -287,23 +294,29 @@ async def update_level(
     if not question:
         raise HTTPException(status_code=404, detail="Question not found.")
 
-    updated = await db.levels.find_one_and_update(
-        {"_id": oid},
-        {
-            "$set": {
-                "level_number": payload.level_number,
-                "question_id": q_oid,
-                "title": question["title"],
-                "difficulty": payload.difficulty,
-                "points": payload.points,
-                "time_limit_minutes": payload.time_limit_minutes,
-                "is_active": payload.is_active,
-                "admin_locked": payload.admin_locked,
-                "updated_at": datetime.now(timezone.utc),
-            }
-        },
-        return_document=True,
-    )
+    try:
+        updated = await db.levels.find_one_and_update(
+            {"_id": oid},
+            {
+                "$set": {
+                    "level_number": payload.level_number,
+                    "question_id": q_oid,
+                    "title": question["title"],
+                    "difficulty": payload.difficulty,
+                    "points": payload.points,
+                    "time_limit_minutes": payload.time_limit_minutes,
+                    "is_active": payload.is_active,
+                    "admin_locked": payload.admin_locked,
+                    "updated_at": datetime.now(timezone.utc),
+                }
+            },
+            return_document=True,
+        )
+    except DuplicateKeyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Level {payload.level_number} already exists.",
+        ) from exc
     if not updated:
         raise HTTPException(status_code=404, detail="Level not found.")
 

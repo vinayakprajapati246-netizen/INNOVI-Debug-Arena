@@ -159,6 +159,8 @@ async def process_submission_outcome(
         started_at = started_map.get(str(lvl_num)) or now
         if isinstance(started_at, str):
             started_at = datetime.fromisoformat(started_at)
+        if getattr(started_at, "tzinfo", None) is None:
+            started_at = started_at.replace(tzinfo=timezone.utc)
         elapsed = max(1, int((now - started_at).total_seconds()))
 
         update_ops: dict[str, Any] = {
