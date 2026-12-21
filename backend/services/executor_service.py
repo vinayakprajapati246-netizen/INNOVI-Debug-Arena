@@ -3,6 +3,7 @@
 Participant-submitted code is NEVER executed on the FastAPI server.
 """
 
+import asyncio
 import base64
 import re
 import time
@@ -48,6 +49,22 @@ def _normalize_output(text: str | None) -> str:
         return ""
     lines = [line.rstrip() for line in text.replace("\r\n", "\n").split("\n")]
     return "\n".join(lines).strip()
+
+
+def _is_transient_wandbox_infra_error(data: dict[str, Any]) -> bool:
+    """Detect transient Wandbox container-spawn failures (e.g. OCI crun status 126)."""
+    combined = " ".join(
+        [
+            str(data.get("compiler_error") or ""),
+            str(data.get("program_error") or ""),
+            str(data.get("compiler_message") or ""),
+        ]
+    ).lower()
+    return (
+        str(data.get("status", "")) == "126"
+        or "oci runtime error" in combined
+        or "resource temporarily unavailable" in combined
+    )
 
 
 async def _run_judge0_once(
@@ -101,7 +118,7 @@ async def execute_against_wandbox(
     source_code: str,
     stdin_text: str,
 ) -> dict[str, Any]:
-    """Execute code in Wandbox's isolated remote container sandbox."""
+    """Execute code in Wandbox's isolated remote container sandbox with retry."""
     compiler = WANDBOX_COMPILERS.get(language)
     if not compiler:
         raise ValueError(f"Unsupported language: {language}")
@@ -111,25 +128,47 @@ async def execute_against_wandbox(
         # Wandbox compiles code as prog.java, so `public class Main` must be non-public `class Main`.
         code_to_send = re.sub(r"\bpublic\s+class\s+Main\b", "class Main", source_code)
 
-    started = time.monotonic()
-    try:
-        async with httpx.AsyncClient(timeout=18.0) as client:
-            response = await client.post(
-                WANDBOX_API_URL,
-                json={
-                    "compiler": compiler,
-                    "code": code_to_send,
-                    "stdin": stdin_text,
-                },
-            )
-            response.raise_for_status()
-            data = response.json()
-    except httpx.HTTPError as exc:
-        raise CodeExecutionUnavailableError(
-            f"Remote execution sandbox unreachable: {exc}"
-        ) from exc
+    last_error: str = ""
+    data: dict[str, Any] = {}
+    elapsed_ms = 1
 
-    elapsed_ms = max(1, int(round((time.monotonic() - started) * 1000)))
+    async with httpx.AsyncClient(timeout=18.0) as client:
+        for attempt in range(4):
+            started = time.monotonic()
+            try:
+                response = await client.post(
+                    WANDBOX_API_URL,
+                    json={
+                        "compiler": compiler,
+                        "code": code_to_send,
+                        "stdin": stdin_text,
+                    },
+                )
+                response.raise_for_status()
+                data = response.json()
+                elapsed_ms = max(1, int(round((time.monotonic() - started) * 1000)))
+            except httpx.HTTPError as exc:
+                last_error = str(exc)
+                if attempt < 3:
+                    await asyncio.sleep(0.4 * (attempt + 1))
+                    continue
+                raise CodeExecutionUnavailableError(
+                    f"Remote execution sandbox unreachable: {exc}"
+                ) from exc
+
+            if _is_transient_wandbox_infra_error(data):
+                last_error = (
+                    data.get("compiler_error") or data.get("program_error") or "Sandbox busy"
+                ).strip()
+                if attempt < 3:
+                    await asyncio.sleep(0.4 * (attempt + 1))
+                    continue
+                raise CodeExecutionUnavailableError(
+                    f"Remote sandbox temporarily busy ({last_error}). Please try again."
+                )
+
+            break
+
     compiler_err = (data.get("compiler_error") or "").strip()
     if compiler_err:
         return {
